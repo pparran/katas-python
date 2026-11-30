@@ -984,3 +984,277 @@ def buscar_puesto(nombre_completo: str, empleados: list[dict[str, str]]) -> str:
 # map con dos listas las recorre en paralelo: suma el 1º con el 1º, el 2º con el 2º...
 # Nota: map se detiene en la lista más corta (los elementos sobrantes se ignoran).
 sumar_listas = lambda lista1, lista2: list(map(lambda a, b: a + b, lista1, lista2))  # noqa: E731
+
+
+# =============================================================================
+# Ejercicio 34
+# Enunciado: Crea la clase Arbol , define un árbol genérico con un tronco y ramas
+# como atributos. Los métodos disponibles son: crecer_tronco , nueva_rama ,
+# crecer_ramas , quitar_rama e info_arbol . El objetivo es implementar estos
+# métodos para manipular la estructura del árbol.
+# Código a seguir:
+# 1. Inicializar un árbol con un tronco de longitud 1 y una lista vacía de ramas.
+# 2. Implementar el método crecer_tronco para aumentar la longitud del tronco en
+#    una unidad.
+# 3. Implementar el método nueva_rama para agregar una nueva rama de longitud 1 a
+#    la lista de ramas.
+# 4. Implementar el método crecer_ramas para aumentar en una unidad la longitud de
+#    todas las ramas existentes.
+# 5. Implementar el método quitar_rama para eliminar una rama en una posición
+#    específica.
+# 6. Implementar el método info_arbol para devolver información sobre la longitud
+#    del tronco, el número de ramas y las longitudes de las mismas.
+# Caso de uso:
+# 1. Crear un árbol.
+# 2. Hacer crecer el tronco del árbol una unidad.
+# 3. Añadir una nueva rama al árbol.
+# 4. Hacer crecer todas las ramas del árbol una unidad.
+# 5. Añadir dos nuevas ramas al árbol.
+# 6. Retirar la rama situada en la posición 2.
+# 7. Obtener información sobre el árbol.
+# =============================================================================
+
+
+class Arbol:
+    """Árbol genérico con un tronco y una lista de ramas.
+
+    Atributos:
+        tronco: Longitud del tronco.
+        ramas: Lista con la longitud de cada rama.
+    """
+
+    def __init__(self) -> None:
+        """Crea un árbol con tronco de longitud 1 y sin ramas."""
+        self.tronco: int = 1
+        self.ramas: list[int] = []
+
+    def crecer_tronco(self) -> None:
+        """Aumenta en 1 la longitud del tronco."""
+        self.tronco += 1
+
+    def nueva_rama(self) -> None:
+        """Añade una rama nueva de longitud 1."""
+        self.ramas.append(1)
+
+    def crecer_ramas(self) -> None:
+        """Aumenta en 1 la longitud de todas las ramas existentes."""
+        # Se crea una lista nueva con cada longitud + 1 (no se modifica mientras se recorre).
+        self.ramas = [longitud + 1 for longitud in self.ramas]
+
+    def quitar_rama(self, posicion: int) -> None:
+        """Elimina la rama de la posición indicada.
+
+        La posición es BASE 0, como los índices de Python: la primera rama es la 0.
+
+        Args:
+            posicion: Índice (base 0) de la rama a quitar.
+
+        Raises:
+            IndexError: Si no existe una rama en esa posición.
+        """
+        # Se rechazan negativos a propósito: en Python ramas[-1] es la última,
+        # pero en el contexto del árbol "posición -1" no tiene sentido.
+        if not isinstance(posicion, int) or not 0 <= posicion < len(self.ramas):
+            if not self.ramas:
+                raise IndexError("El árbol no tiene ramas que quitar.")
+            raise IndexError(
+                f"No hay ninguna rama en la posición {posicion} "
+                f"(posiciones válidas: 0 a {len(self.ramas) - 1}, base 0)."
+            )
+        self.ramas.pop(posicion)
+
+    def info_arbol(self) -> dict[str, int | list[int]]:
+        """Devuelve la información del árbol.
+
+        Returns:
+            Diccionario con "longitud_tronco", "numero_ramas" y "longitudes_ramas".
+        """
+        return {
+            "longitud_tronco": self.tronco,
+            "numero_ramas": len(self.ramas),
+            "longitudes_ramas": list(self.ramas),  # copia, para no exponer la lista interna
+        }
+
+
+def caso_uso_arbol() -> dict[str, int | list[int]]:
+    """Ejecuta el caso de uso del enunciado y devuelve la info final.
+
+    Returns:
+        La info del árbol: tronco 2 y ramas [2, 1].
+    """
+    arbol = Arbol()  # 1. tronco 1, ramas []
+    arbol.crecer_tronco()  # 2. tronco 2
+    arbol.nueva_rama()  # 3. ramas [1]
+    arbol.crecer_ramas()  # 4. ramas [2]
+    arbol.nueva_rama()  # 5. ramas [2, 1]
+    arbol.nueva_rama()  #    ramas [2, 1, 1]
+    arbol.quitar_rama(2)  # 6. posición 2 en base 0 = la tercera rama -> ramas [2, 1]
+    return arbol.info_arbol()  # 7.
+
+
+# =============================================================================
+# Ejercicio 35
+# Enunciado: este ejercicio NO EXISTE en el PDF oficial. El enunciado salta
+# directamente del ejercicio 34 al 36. Se respeta la numeración original para que
+# cada ejercicio coincida con su número en el PDF.
+# =============================================================================
+
+
+# =============================================================================
+# Ejercicio 36
+# Enunciado: Crea la clase UsuarioBanco ,representa a un usuario de un banco con su
+# nombre, saldo y si tiene o no cuenta corriente. Proporciona métodos para realizar
+# operaciones como retirar dinero, transferir dinero desde otro usuario y agregar
+# dinero al saldo.
+# Código a seguir:
+# 1. Inicializar un usuario con su nombre, saldo y si tiene o no cuenta corriente
+#    mediante True y False .
+# 2. Implementar el método retirar_dinero para retirar dinero del saldo del
+#    usuario. Lanzará un error en caso de no poder hacerse.
+# 3. Implementar el método transferir_dinero para realizar una transferencia desde
+#    otro usuario al usuario actual. Lanzará un error en caso de no poder hacerse.
+# 4. Implementar el método agregar_dinero para agregar dinero al saldo del usuario.
+# Caso de uso:
+# 1. Crear dos usuarios: "Alicia" con saldo inicial de 100 y "Bob" con saldo
+#    inicial de 50, ambos con cuenta corriente.
+# 2. Agregar 20 unidades de saldo de "Bob".
+# 3. Hacer una transferencia de 80 unidades desde "Bob" a "Alicia".
+# 4. Retirar 50 unidades de saldo a "Alicia".
+# =============================================================================
+
+
+class UsuarioBanco:
+    """Usuario de un banco con nombre, saldo y cuenta corriente (sí/no)."""
+
+    def __init__(self, nombre: str, saldo: Numero, cuenta_corriente: bool) -> None:
+        """Crea el usuario.
+
+        Args:
+            nombre: Nombre del titular.
+            saldo: Saldo inicial (no puede ser negativo).
+            cuenta_corriente: True si tiene cuenta corriente.
+
+        Raises:
+            ValueError: Si el nombre está vacío o el saldo es negativo o no numérico.
+        """
+        if not isinstance(nombre, str) or not nombre.strip():
+            raise ValueError("El nombre no puede estar vacío.")
+        if not _es_numero(saldo) or saldo < 0:
+            raise ValueError("El saldo inicial debe ser un número mayor o igual que 0.")
+        self.nombre = nombre.strip()
+        self.saldo = saldo
+        self.cuenta_corriente = bool(cuenta_corriente)
+
+    def __repr__(self) -> str:
+        """Representación legible del usuario."""
+        return (
+            f"UsuarioBanco({self.nombre!r}, saldo={self.saldo}, "
+            f"cuenta_corriente={self.cuenta_corriente})"
+        )
+
+    # Métodos auxiliares "privados" (el guion bajo indica uso interno de la clase)
+    @staticmethod
+    def _validar_cantidad(cantidad: Numero) -> None:
+        """Comprueba que la cantidad es un número mayor que 0."""
+        if not _es_numero(cantidad) or cantidad <= 0:
+            raise ValueError(
+                f"La cantidad debe ser un número mayor que 0 (recibido: {cantidad!r})."
+            )
+
+    def _validar_cuenta(self) -> None:
+        """Comprueba que el usuario tiene cuenta corriente."""
+        if not self.cuenta_corriente:
+            raise SinCuentaCorrienteError(f"{self.nombre} no tiene cuenta corriente.")
+
+    def agregar_dinero(self, cantidad: Numero) -> None:
+        """Suma la cantidad al saldo.
+
+        Raises:
+            ValueError: Si la cantidad no es mayor que 0.
+            SinCuentaCorrienteError: Si el usuario no tiene cuenta corriente.
+        """
+        self._validar_cantidad(cantidad)
+        self._validar_cuenta()
+        self.saldo += cantidad
+
+    def retirar_dinero(self, cantidad: Numero) -> None:
+        """Resta la cantidad del saldo.
+
+        Raises:
+            ValueError: Si la cantidad no es mayor que 0.
+            SinCuentaCorrienteError: Si el usuario no tiene cuenta corriente.
+            SaldoInsuficienteError: Si el saldo no llega.
+        """
+        self._validar_cantidad(cantidad)
+        self._validar_cuenta()
+        if cantidad > self.saldo:
+            raise SaldoInsuficienteError(
+                f"{self.nombre} no tiene saldo suficiente: "
+                f"tiene {self.saldo} y se piden {cantidad}."
+            )
+        self.saldo -= cantidad
+
+    def transferir_dinero(self, otro_usuario: UsuarioBanco, cantidad: Numero) -> None:
+        """Transfiere dinero DESDE otro_usuario HACIA este usuario (self).
+
+        Así lo dice el enunciado: "transferencia desde otro usuario al usuario actual".
+        Uso: alicia.transferir_dinero(bob, 80) -> Bob paga 80 y Alicia los recibe.
+
+        Args:
+            otro_usuario: Usuario que envía el dinero.
+            cantidad: Importe a transferir.
+
+        Raises:
+            ValueError: Si la cantidad no es válida o se transfiere a uno mismo.
+            TypeError: Si otro_usuario no es un UsuarioBanco.
+            SinCuentaCorrienteError: Si alguno no tiene cuenta corriente.
+            SaldoInsuficienteError: Si el otro usuario no tiene saldo suficiente.
+        """
+        if not isinstance(otro_usuario, UsuarioBanco):
+            raise TypeError("La transferencia debe hacerse desde otro UsuarioBanco.")
+        if otro_usuario is self:
+            raise ValueError("No se puede transferir dinero a uno mismo.")
+        self._validar_cuenta()  # el que recibe también necesita cuenta
+        # Primero se retira del otro: si falla (saldo insuficiente, sin cuenta...)
+        # se lanza la excepción ANTES de sumar nada aquí, así nunca se "crea" dinero.
+        otro_usuario.retirar_dinero(cantidad)
+        self.saldo += cantidad
+
+
+def caso_uso_banco() -> list[str]:
+    """Ejecuta el caso de uso del enunciado y devuelve el registro de lo ocurrido.
+
+    Returns:
+        Lista de líneas describiendo cada paso y los saldos.
+    """
+    registro: list[str] = []
+
+    def saldos() -> str:
+        return f"saldos -> Alicia: {alicia.saldo} | Bob: {bob.saldo}"
+
+    # 1. Crear los usuarios
+    alicia = UsuarioBanco("Alicia", 100, True)
+    bob = UsuarioBanco("Bob", 50, True)
+    registro.append(f"1. Usuarios creados; {saldos()}")
+
+    # 2. Bob recibe 20 -> pasa a 70
+    bob.agregar_dinero(20)
+    registro.append(f"2. Agregar 20 a Bob; {saldos()}")
+
+    # 3. Transferir 80 desde Bob a Alicia.
+    #    Bob solo tiene 70, así que la operación DEBE fallar con SaldoInsuficienteError.
+    #    Se captura la excepción para que el programa siga y se informa del motivo.
+    #    Como el dinero se retira del emisor antes de abonarlo, los saldos no cambian.
+    try:
+        alicia.transferir_dinero(bob, 80)
+        registro.append(f"3. Transferencia de 80 de Bob a Alicia; {saldos()}")
+    except SaldoInsuficienteError as error:
+        registro.append(
+            f"3. Transferencia de 80 de Bob a Alicia FALLIDA -> {error} "
+            f"Los saldos no cambian; {saldos()}"
+        )
+
+    # 4. Alicia retira 50 -> pasa de 100 a 50
+    alicia.retirar_dinero(50)
+    registro.append(f"4. Retirar 50 de Alicia; {saldos()}")
+    return registro
