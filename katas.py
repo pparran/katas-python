@@ -1258,3 +1258,348 @@ def caso_uso_banco() -> list[str]:
     alicia.retirar_dinero(50)
     registro.append(f"4. Retirar 50 de Alicia; {saldos()}")
     return registro
+
+
+# =============================================================================
+# Ejercicio 37
+# Enunciado: Crea una función llamada procesar_texto que procesa un texto según la
+# opción especificada: contar_palabras , reemplazar_palabras , eliminar_palabra .
+# Estas opciones son otras funciones que tenemos que definir primero y llamar
+# dentro de la función procesar_texto .
+# Código a seguir:
+# 1. Crear una función contar_palabras para contar el número de veces que aparece
+#    cada palabra en el texto. Tiene que devolver un diccionario.
+# 2. Crear una función reemplazar_palabras para remplazar una palabra_original del
+#    texto por una palabra_nueva . Tiene que devolver el texto con el remplazo de
+#    palabras.
+# 3. Crear una función eliminar_palabra para eliminar una palabra del texto. Tiene
+#    que devolver el texto con la palabra eliminada.
+# 4. Crear la función procesar_texto que tome un texto, una opción(entre "contar",
+#    "reemplazar", "eliminar") y un número de argumentos variable según la opción
+#    indicada.
+# Caso de uso:
+# Comprueba el funcionamiento completo de la función procesar_texto
+# =============================================================================
+
+
+def _patron_palabra(palabra: str) -> re.Pattern[str]:
+    """Crea una expresión regular que encuentra la palabra completa, sin distinguir mayúsculas.
+
+    \\b es un "límite de palabra": evita que al buscar "sol" se cambie "solo" o "girasol".
+    re.escape protege los caracteres especiales que pudiera tener la palabra.
+    """
+    if not isinstance(palabra, str) or not palabra.strip():
+        raise ValueError("La palabra no puede estar vacía.")
+    return re.compile(rf"\b{re.escape(palabra.strip())}\b", re.IGNORECASE)
+
+
+def contar_palabras(texto: str) -> dict[str, int]:
+    """Cuenta cuántas veces aparece cada palabra (en minúsculas y sin puntuación).
+
+    Args:
+        texto: Texto a analizar.
+
+    Returns:
+        Diccionario {palabra: apariciones}.
+    """
+    conteo: dict[str, int] = {}
+    for palabra in _extraer_palabras(texto):
+        palabra = palabra.lower()
+        conteo[palabra] = conteo.get(palabra, 0) + 1
+    return conteo
+
+
+def reemplazar_palabras(texto: str, palabra_original: str, palabra_nueva: str) -> str:
+    """Reemplaza una palabra completa por otra (sin distinguir mayúsculas).
+
+    Args:
+        texto: Texto original.
+        palabra_original: Palabra a sustituir.
+        palabra_nueva: Palabra que se pone en su lugar.
+
+    Returns:
+        El texto con el reemplazo hecho.
+    """
+    # Se pasa una función como reemplazo para que palabra_nueva se inserte literalmente
+    # (si contuviera "\1" u otros símbolos especiales de re no se interpretarían).
+    return _patron_palabra(palabra_original).sub(lambda _: palabra_nueva, texto)
+
+
+def eliminar_palabra(texto: str, palabra: str) -> str:
+    """Elimina todas las apariciones de una palabra completa y arregla los espacios.
+
+    Args:
+        texto: Texto original.
+        palabra: Palabra a eliminar.
+
+    Returns:
+        El texto sin la palabra.
+    """
+    sin_palabra = _patron_palabra(palabra).sub("", texto)
+    # Al quitar la palabra quedan espacios dobles ("el  gato"): se compactan.
+    sin_palabra = re.sub(r"\s{2,}", " ", sin_palabra)
+    # Y también el espacio que pueda quedar delante de un signo ("gato ,").
+    return re.sub(r"\s+([,.;:!?])", r"\1", sin_palabra).strip()
+
+
+# Tabla de opciones: nombre de la opción -> (función, número de argumentos extra que necesita)
+_OPCIONES_TEXTO = {
+    "contar": (contar_palabras, 0),
+    "reemplazar": (reemplazar_palabras, 2),
+    "eliminar": (eliminar_palabra, 1),
+}
+
+
+def procesar_texto(texto: str, opcion: str, *args: str) -> dict[str, int] | str:
+    """Procesa el texto según la opción elegida.
+
+    *args recoge "lo que sobre" en una tupla, porque cada opción necesita un
+    número distinto de argumentos:
+        procesar_texto(t, "contar")
+        procesar_texto(t, "reemplazar", "original", "nueva")
+        procesar_texto(t, "eliminar", "palabra")
+
+    Args:
+        texto: Texto a procesar.
+        opcion: "contar", "reemplazar" o "eliminar".
+        *args: Argumentos adicionales según la opción.
+
+    Returns:
+        Un diccionario (contar) o el texto modificado (reemplazar / eliminar).
+
+    Raises:
+        ValueError: Si la opción no existe o el número de argumentos no es el correcto.
+    """
+    if opcion not in _OPCIONES_TEXTO:
+        raise ValueError(f"Opción '{opcion}' no válida. Usa: {', '.join(_OPCIONES_TEXTO)}.")
+    funcion, num_args = _OPCIONES_TEXTO[opcion]
+    if len(args) != num_args:
+        raise ValueError(
+            f"La opción '{opcion}' necesita {num_args} argumento(s) extra "
+            f"y se han dado {len(args)}."
+        )
+    # El * "desempaqueta" la tupla: funcion(texto, *("a", "b")) == funcion(texto, "a", "b")
+    return funcion(texto, *args)
+
+
+# =============================================================================
+# Ejercicio 38
+# Enunciado: Genera un programa que nos diga si es de noche, de día o tarde según
+# la hora proporcionada por el usuario.
+# =============================================================================
+
+# Tramos elegidos (hora en formato 24 h, sin minutos):
+#   día   -> de 6 a 13 (incluidas)
+#   tarde -> de 14 a 20 (incluidas)
+#   noche -> de 21 a 23 y de 0 a 5
+
+
+def clasificar_hora(hora: int) -> str:
+    """Devuelve "día", "tarde" o "noche" según la hora.
+
+    Args:
+        hora: Hora entera entre 0 y 23.
+
+    Returns:
+        "día", "tarde" o "noche".
+
+    Raises:
+        ValueError: Si la hora no es un entero entre 0 y 23.
+    """
+    if not isinstance(hora, int) or isinstance(hora, bool) or not 0 <= hora <= 23:
+        raise ValueError("La hora debe ser un número entero entre 0 y 23.")
+    if 6 <= hora <= 13:
+        return "día"
+    elif 14 <= hora <= 20:
+        return "tarde"
+    else:  # 21-23 y 0-5
+        return "noche"
+
+
+def ejercicio_38_interactivo() -> None:
+    """Pide una hora (por defecto la actual) y dice si es de día, tarde o noche."""
+    hora_actual = datetime.now().hour
+    texto = input(f"Introduce la hora (0-23) [Intro = hora actual, {hora_actual}]: ").strip()
+    try:
+        hora = hora_actual if texto == "" else int(texto)
+        momento = clasificar_hora(hora)
+    except ValueError:
+        print("Error: la hora debe ser un número entero entre 0 y 23.")
+    else:
+        articulo = "de" if momento != "tarde" else "por la"
+        print(f"A las {hora} h es {articulo} {momento}.")
+
+
+# =============================================================================
+# Ejercicio 39
+# Enunciado: Escribe un programa que determine qué calificación en texto tiene un
+# alumno en base a su calificación numérica. Las reglas de calificación son:
+# - 0 - 69 insuficiente
+# - 70 - 79 bien
+# - 80 - 89 muy bien
+# - 90 - 100 excelente
+# =============================================================================
+
+
+def calificacion_texto(nota: Numero) -> str:
+    """Convierte una nota de 0 a 100 en su calificación en texto.
+
+    Se usan límites "menor que" para que también funcionen las notas con decimales
+    (por ejemplo, 69.5 sigue siendo "insuficiente").
+
+    Args:
+        nota: Nota entre 0 y 100.
+
+    Returns:
+        "insuficiente", "bien", "muy bien" o "excelente".
+
+    Raises:
+        ValueError: Si la nota no es un número entre 0 y 100.
+    """
+    if not _es_numero(nota) or not 0 <= nota <= 100:
+        raise ValueError("La nota debe ser un número entre 0 y 100.")
+    if nota < 70:
+        return "insuficiente"
+    elif nota < 80:
+        return "bien"
+    elif nota < 90:
+        return "muy bien"
+    else:
+        return "excelente"
+
+
+def ejercicio_39_interactivo() -> None:
+    """Pide una nota y muestra la calificación en texto."""
+    texto = input("Introduce la nota numérica (0-100): ")
+    try:
+        nota = float(texto.replace(",", "."))
+        print(f"Calificación: {calificacion_texto(nota)}")
+    except ValueError as error:
+        print(f"Error: {error}")
+
+
+# =============================================================================
+# Ejercicio 40
+# Enunciado: Escribe una función que tome dos parámetros: figura (una cadena que
+# puede ser "rectangulo" , "circulo" o "triangulo" ) y datos (una tupla con los
+# datos necesarios para calcular el área de la figura).
+# =============================================================================
+
+# Cuántos datos necesita cada figura: rectángulo (base, altura), círculo (radio,),
+# triángulo (base, altura).
+_DATOS_POR_FIGURA = {"rectangulo": 2, "circulo": 1, "triangulo": 2}
+
+
+def calcular_area(figura: str, datos: tuple[Numero, ...]) -> float:
+    """Calcula el área de un rectángulo, círculo o triángulo.
+
+    Args:
+        figura: "rectangulo", "circulo" o "triangulo" (admite tildes y mayúsculas).
+        datos: (base, altura) para rectángulo y triángulo; (radio,) para el círculo.
+
+    Returns:
+        El área.
+
+    Raises:
+        ValueError: Si la figura no existe o los datos no son correctos.
+    """
+    figura_norm = _quitar_tildes(figura)
+    if figura_norm not in _DATOS_POR_FIGURA:
+        raise ValueError(f"Figura '{figura}' no soportada. Usa: rectangulo, circulo o triangulo.")
+    if not isinstance(datos, tuple) or len(datos) != _DATOS_POR_FIGURA[figura_norm]:
+        raise ValueError(
+            f"Para '{figura_norm}' hacen falta "
+            f"{_DATOS_POR_FIGURA[figura_norm]} dato(s) en una tupla."
+        )
+    if not all(_es_numero(d) and d > 0 for d in datos):
+        raise ValueError("Todas las medidas deben ser números mayores que 0.")
+
+    if figura_norm == "rectangulo":
+        base, altura = datos  # desempaquetado de la tupla
+        return float(base * altura)
+    elif figura_norm == "circulo":
+        (radio,) = datos  # la coma indica tupla de un solo elemento
+        return math.pi * radio**2
+    else:  # triangulo
+        base, altura = datos
+        return base * altura / 2
+
+
+# =============================================================================
+# Ejercicio 41
+# Enunciado: En este ejercicio, se te pedirá que escribas un programa en Python
+# que utilice condicionales para determinar el monto final de una compra en una
+# tienda en línea, después de aplicar un descuento. El programa debe hacer lo
+# siguiente:
+# 1. Solicita al usuario que ingrese el precio original de un artículo.
+# 2. Pregunta al usuario si tiene un cupón de descuento (respuesta sí o no).
+# 3. Si el usuario responde que sí, solicita que ingrese el valor del cupón de
+#    descuento.
+# 4. Aplica el descuento al precio original del artículo, siempre y cuando el valor
+#    del cupón sea válido (es decir, mayor a cero). Por ejemplo, descuento de 15€.
+# 5. Muestra el precio final de la compra, teniendo en cuenta el descuento aplicado
+#    o sin él.
+# 6. Recuerda utilizar estructuras de control de flujo como if, elif y else para
+#    llevar a cabo estas acciones en tu programa de Python.
+# =============================================================================
+
+
+def calcular_precio_final(precio: Numero, cupon: Numero | None = None) -> float:
+    """Aplica un cupón de descuento (en euros) al precio.
+
+    Args:
+        precio: Precio original (mayor o igual que 0).
+        cupon: Valor del cupón en euros, o None si no hay cupón.
+
+    Returns:
+        Precio final. Nunca es negativo: si el cupón supera el precio, sale gratis (0).
+
+    Raises:
+        ValueError: Si el precio no es un número mayor o igual que 0.
+    """
+    if not _es_numero(precio) or precio < 0:
+        raise ValueError("El precio debe ser un número mayor o igual que 0.")
+    if cupon is None or not _es_numero(cupon) or cupon <= 0:
+        return float(precio)  # sin cupón o cupón no válido: no hay descuento
+    elif cupon >= precio:
+        return 0.0  # el descuento no puede dejar el precio en negativo
+    else:
+        return float(precio - cupon)
+
+
+def _leer_si_no(pregunta: str) -> bool:
+    """Pregunta hasta obtener sí o no. Acepta "sí", "si", "s", "no" y "n"."""
+    while True:
+        respuesta = _quitar_tildes(input(pregunta))
+        if respuesta in ("si", "s"):
+            return True
+        elif respuesta in ("no", "n"):
+            return False
+        else:
+            print("Responde 'sí' o 'no'.")
+
+
+def ejercicio_41_interactivo() -> None:
+    """Programa de la compra online con cupón opcional."""
+    try:
+        precio = float(input("Precio original del artículo (€): ").replace(",", "."))
+        if precio < 0:
+            raise ValueError("el precio no puede ser negativo")
+    except ValueError:
+        print("Error: el precio debe ser un número mayor o igual que 0.")
+        return
+
+    cupon = None
+    if _leer_si_no("¿Tienes un cupón de descuento? (sí/no): "):
+        try:
+            cupon = float(input("Valor del cupón (€): ").replace(",", "."))
+        except ValueError:
+            print("Cupón no numérico: no se aplica descuento.")
+
+    final = calcular_precio_final(precio, cupon)
+    if cupon is not None and cupon > 0:
+        print(f"Descuento aplicado. Precio final: {final:.2f} €")
+    elif cupon is not None:
+        print(f"Cupón no válido (debe ser mayor que 0). Precio final: {final:.2f} €")
+    else:
+        print(f"Sin cupón. Precio final: {final:.2f} €")
