@@ -1603,3 +1603,292 @@ def ejercicio_41_interactivo() -> None:
         print(f"Cupón no válido (debe ser mayor que 0). Precio final: {final:.2f} €")
     else:
         print(f"Sin cupón. Precio final: {final:.2f} €")
+
+
+# =============================================================================
+# Programa principal: demo no interactiva y menú interactivo
+# =============================================================================
+
+
+def _titulo(numero: int) -> None:
+    """Imprime el separador de cada ejercicio en la demo."""
+    print(f"\n--- Ejercicio {numero} ---")
+
+
+def demo() -> None:
+    """Ejecuta todos los ejercicios con datos de ejemplo, sin pedir nada al usuario."""
+    _titulo(1)
+    texto = "Hola Mundo"
+    print(f"Entrada: {texto!r} -> {frecuencia_letras(texto)}")
+
+    _titulo(2)
+    numeros = [1, 2, 3, 4.5]
+    print(f"Entrada: {numeros} -> {doblar_valores(numeros)}")
+
+    _titulo(3)
+    palabras = ["casa", "casamiento", "perro", "Caseta", "escaso"]
+    print(f"Entrada: {palabras}, objetivo 'cas' -> {palabras_que_contienen(palabras, 'cas')}")
+
+    _titulo(4)
+    print(f"Entrada: [10, 20, 30] y [1, 2, 3] -> {diferencia_listas([10, 20, 30], [1, 2, 3])}")
+    try:
+        diferencia_listas([1, 2], [1])
+    except ValueError as error:
+        print(f"Entrada: [1, 2] y [1] -> Error capturado: {error}")
+
+    _titulo(5)
+    notas = [4, 6, 7.5]
+    media, estado = evaluar_notas(notas)
+    print(f"Entrada: {notas} -> media {media:.2f}, {estado}")
+    media, estado = evaluar_notas(notas, nota_aprobado=7)
+    print(f"Entrada: {notas}, nota_aprobado=7 -> media {media:.2f}, {estado}")
+
+    _titulo(6)
+    for n in (0, 5, 10):
+        print(f"Entrada: {n} -> {n}! = {factorial(n)}")
+
+    _titulo(7)
+    tuplas = [(1, "a"), ("Python", 3.10), (True, None)]
+    print(f"Entrada: {tuplas} -> {tuplas_a_strings(tuplas)}")
+
+    _titulo(8)
+    for a, b in (("10", "4"), ("10", "0"), ("diez", "2")):
+        _, mensaje = intentar_division(a, b)
+        print(f"Entrada: {a!r} / {b!r} -> {mensaje}")
+
+    _titulo(9)
+    mascotas = ["Perro", "Tigre", "Gato", "Serpiente Pitón", "Loro", "oso"]
+    print(f"Entrada: {mascotas} -> {filtrar_mascotas_permitidas(mascotas)}")
+
+    _titulo(10)
+    print(f"Entrada: [2, 4, 9] -> {promedio_con_excepcion([2, 4, 9])}")
+    try:
+        promedio_con_excepcion([])
+    except ListaVaciaError as error:
+        print(f"Entrada: [] -> ListaVaciaError capturada: {error}")
+    print(f"Entrada: [] con promedio_seguro -> {promedio_seguro([])}")
+
+    _titulo(11)
+    for valor in ("35", "abc", "150", "-3"):
+        try:
+            print(f"Entrada: {valor!r} -> edad válida: {validar_edad(valor)}")
+        except (ValueError, EdadFueraDeRangoError) as error:
+            print(f"Entrada: {valor!r} -> {type(error).__name__}: {error}")
+
+    _titulo(12)
+    frase = "Me encanta programar en Python."
+    print(f"Entrada: {frase!r} -> {longitudes_palabras(frase)}")
+
+    _titulo(13)
+    caracteres = "Banana!"
+    print(f"Entrada: {caracteres!r} -> {letras_mayus_minus(caracteres)}")
+
+    _titulo(14)
+    palabras = ["manzana", "Melón", "pera", "mango", "uva"]
+    print(f"Entrada: {palabras}, letra 'm' -> {palabras_que_empiezan_por(palabras, 'm')}")
+
+    _titulo(15)
+    print(f"Entrada: [1, 2, 3] -> {sumar_tres([1, 2, 3])}")
+
+    _titulo(16)
+    texto = "El análisis de datos con Python es fascinante"
+    print(f"Entrada: {texto!r}, n=5 -> {palabras_mas_largas_que(texto, 5)}")
+
+    _titulo(17)
+    print(f"Entrada: [5, 7, 2] -> {digitos_a_numero([5, 7, 2])}")
+
+    _titulo(18)
+    estudiantes = crear_estudiantes()
+    print(f"Entrada: {[e['nombre'] + ' (' + str(e['calificacion']) + ')' for e in estudiantes]}")
+    print(f"Calificación >= 90 -> {estudiantes_destacados(estudiantes)}")
+
+    _titulo(19)
+    print(f"Entrada: [1, 2, 3, 4, 5, -7] -> {filtrar_impares([1, 2, 3, 4, 5, -7])}")
+
+    _titulo(20)
+    mezcla = [1, "dos", 3, "4", 5, "seis"]
+    print(f"Entrada: {mezcla} -> {solo_enteros(mezcla)}")
+
+    _titulo(21)
+    print(f"Entrada: 3 -> {calcular_cubo(3)}; entrada: -2 -> {calcular_cubo(-2)}")
+
+    _titulo(22)
+    print(f"Entrada: [2, 3, 4] -> {producto_total([2, 3, 4])}")
+
+    _titulo(23)
+    palabras = ["Python", "es", "genial"]
+    print(f"Entrada: {palabras} -> {concatenar_palabras(palabras)!r}")
+
+    _titulo(24)
+    print(f"Entrada: [100, 20, 5] -> {diferencia_total([100, 20, 5])}")
+
+    _titulo(25)
+    texto = "Hola mundo"
+    print(
+        f"Entrada: {texto!r} -> {contar_caracteres(texto)} caracteres "
+        f"({contar_caracteres(texto, contar_espacios=False)} sin espacios)"
+    )
+
+    _titulo(26)
+    print(f"Entrada: 17 y 5 -> {resto_division(17, 5)}")
+    try:
+        resto_division(5, 0)
+    except ZeroDivisionError:
+        print("Entrada: 5 y 0 -> ZeroDivisionError capturada: no se puede dividir entre cero")
+
+    _titulo(27)
+    print(f"Entrada: [3, 5, 10] -> {calcular_promedio([3, 5, 10])}")
+
+    _titulo(28)
+    print(f"Entrada: [3, 1, 2, 1, 3] -> {primer_duplicado([3, 1, 2, 1, 3])}")
+    print(f"Entrada: [1, 2, 3] -> {primer_duplicado([1, 2, 3])}")
+
+    _titulo(29)
+    print(f"Entrada: 1234567890 -> {enmascarar(1234567890)}")
+    print(f"Entrada: 'ES12 3456' -> {enmascarar('ES12 3456')}")
+
+    _titulo(30)
+    for a, b in (("Roma", "amor"), ("Listen", "Silent"), ("hola", "adiós")):
+        print(f"Entrada: {a!r} y {b!r} -> {son_anagramas(a, b)}")
+
+    _titulo(31)
+    nombres = ["Ana", "Luis", "Marta"]
+    for buscado in ("luis", "Pedro"):
+        try:
+            print(f"Entrada: {nombres}, buscar {buscado!r} -> {buscar_nombre(nombres, buscado)}")
+        except NombreNoEncontradoError as error:
+            print(
+                f"Entrada: {nombres}, buscar {buscado!r} -> "
+                f"NombreNoEncontradoError capturada: {error}"
+            )
+
+    _titulo(32)
+    empleados = [
+        {"nombre": "Ana García", "puesto": "Analista de datos"},
+        {"nombre": "Luis Pérez", "puesto": "Desarrollador"},
+    ]
+    for nombre in ("Luis Pérez", "Marta Ruiz"):
+        print(f"Entrada: {nombre!r} -> {buscar_puesto(nombre, empleados)}")
+
+    _titulo(33)
+    print(f"Entrada: [1, 2, 3] y [10, 20, 30] -> {sumar_listas([1, 2, 3], [10, 20, 30])}")
+
+    _titulo(34)
+    print(f"Caso de uso del árbol -> {caso_uso_arbol()}")
+    try:
+        Arbol().quitar_rama(0)
+    except IndexError as error:
+        print(f"Quitar rama de un árbol sin ramas -> IndexError capturada: {error}")
+
+    _titulo(35)
+    print("El ejercicio 35 no existe en el PDF oficial (pasa del 34 al 36).")
+
+    _titulo(36)
+    for linea in caso_uso_banco():
+        print(linea)
+    try:
+        UsuarioBanco("Carlos", 10, False).agregar_dinero(5)
+    except SinCuentaCorrienteError as error:
+        print(f"Extra -> SinCuentaCorrienteError capturada: {error}")
+
+    _titulo(37)
+    texto = "El gato come y el gato duerme, pero el perro ladra."
+    print(f"Texto: {texto!r}")
+    print(f"contar -> {procesar_texto(texto, 'contar')}")
+    print(
+        f"reemplazar 'gato' por 'tigre' -> {procesar_texto(texto, 'reemplazar', 'gato', 'tigre')!r}"
+    )
+    print(f"eliminar 'gato' -> {procesar_texto(texto, 'eliminar', 'gato')!r}")
+    for opcion, args in (("traducir", ()), ("eliminar", ())):
+        try:
+            procesar_texto(texto, opcion, *args)
+        except ValueError as error:
+            print(f"{opcion} con {len(args)} argumentos -> ValueError capturada: {error}")
+
+    _titulo(38)
+    for hora in (9, 17, 23, 3):
+        print(f"Entrada: {hora} h -> {clasificar_hora(hora)}")
+    print(f"Hora actual ({datetime.now().hour} h) -> {clasificar_hora(datetime.now().hour)}")
+
+    _titulo(39)
+    for nota in (50, 75, 85, 95, 100):
+        print(f"Entrada: {nota} -> {calificacion_texto(nota)}")
+    try:
+        calificacion_texto(120)
+    except ValueError as error:
+        print(f"Entrada: 120 -> ValueError capturada: {error}")
+
+    _titulo(40)
+    print(f"Rectángulo (4, 5) -> {calcular_area('rectangulo', (4, 5))}")
+    print(f"Círculo (3,) -> {calcular_area('circulo', (3,)):.4f}")
+    print(f"Triángulo (6, 2) -> {calcular_area('triangulo', (6, 2))}")
+    try:
+        calcular_area("hexagono", (1,))
+    except ValueError as error:
+        print(f"Hexágono -> ValueError capturada: {error}")
+
+    _titulo(41)
+    for precio, cupon in ((100, 15), (100, None), (100, -5), (10, 15)):
+        print(
+            f"Precio {precio} €, cupón {cupon} -> "
+            f"precio final {calcular_precio_final(precio, cupon):.2f} €"
+        )
+
+
+# Ejercicios con input() disponibles en el menú: número -> (descripción, función)
+EJERCICIOS_INTERACTIVOS = {
+    "8": ("Dividir dos números", ejercicio_08_interactivo),
+    "11": ("Validar la edad", ejercicio_11_interactivo),
+    "31": ("Buscar un nombre en una lista", ejercicio_31_interactivo),
+    "38": ("¿Es de día, tarde o noche?", ejercicio_38_interactivo),
+    "39": ("Calificación en texto", ejercicio_39_interactivo),
+    "41": ("Precio final con cupón", ejercicio_41_interactivo),
+}
+
+
+def menu_interactivo() -> None:
+    """Menú para probar los ejercicios que piden datos por teclado."""
+    while True:
+        print("\n=== Menú de ejercicios interactivos ===")
+        for numero, (descripcion, _) in EJERCICIOS_INTERACTIVOS.items():
+            print(f"  {numero:>2}. {descripcion}")
+        print("   0. Salir")
+        opcion = input("Elige un ejercicio: ").strip()
+        if opcion == "0":
+            print("¡Hasta luego!")
+            break
+        elif opcion in EJERCICIOS_INTERACTIVOS:
+            EJERCICIOS_INTERACTIVOS[opcion][1]()
+        else:
+            print("Opción no válida.")
+
+
+def main(argv: list[str] | None = None) -> None:
+    """Punto de entrada: sin argumentos ejecuta la demo; con --interactivo, el menú.
+
+    Args:
+        argv: Argumentos de línea de comandos (None = los reales, sys.argv).
+    """
+    parser = argparse.ArgumentParser(description="Katas de Python - thePower Data & Analytics")
+    parser.add_argument(
+        "--interactivo",
+        action="store_true",
+        help="abre un menú para probar los ejercicios que usan input()",
+    )
+    argumentos = parser.parse_args(argv)
+
+    # En la consola de Windows la salida puede no ser UTF-8; así se ven bien tildes y €.
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+
+    if argumentos.interactivo:
+        try:
+            menu_interactivo()
+        except (KeyboardInterrupt, EOFError):
+            print("\nSaliendo del menú.")
+    else:
+        demo()
+
+
+if __name__ == "__main__":
+    main()
