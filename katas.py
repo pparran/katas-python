@@ -427,3 +427,252 @@ def promedio_seguro(numeros: list[Numero]) -> float | None:
         return promedio_con_excepcion(numeros)
     except ListaVaciaError:
         return None
+
+
+# =============================================================================
+# Ejercicio 11
+# Enunciado: Escribe un programa que pida al usuario que introduzca su edad. Si el
+# usuario ingresa un valor no numérico o un valor fuera del rango esperado (por
+# ejemplo, menor que 0 o mayor que 120), maneja las excepciones adecuadamente.
+# =============================================================================
+
+EDAD_MINIMA = 0
+EDAD_MAXIMA = 120
+
+
+def validar_edad(texto: str) -> int:
+    """Convierte un texto en una edad válida.
+
+    Args:
+        texto: Lo que ha escrito el usuario.
+
+    Returns:
+        La edad como entero.
+
+    Raises:
+        ValueError: Si el texto no es un número entero.
+        EdadFueraDeRangoError: Si la edad no está entre 0 y 120.
+    """
+    try:
+        edad = int(texto.strip())
+    except ValueError:
+        # "raise ... from None" sustituye el mensaje técnico de Python por uno claro
+        raise ValueError(f"'{texto}' no es un número entero válido.") from None
+    if not EDAD_MINIMA <= edad <= EDAD_MAXIMA:
+        raise EdadFueraDeRangoError(
+            f"La edad {edad} está fuera de rango ({EDAD_MINIMA}-{EDAD_MAXIMA})."
+        )
+    return edad
+
+
+def ejercicio_11_interactivo() -> None:
+    """Pide la edad hasta que el usuario introduzca un valor válido."""
+    while True:
+        try:
+            edad = validar_edad(input("Introduce tu edad: "))
+        except (ValueError, EdadFueraDeRangoError) as error:
+            print(f"Error: {error} Inténtalo de nuevo.")
+        else:
+            print(f"Edad registrada: {edad} años.")
+            break
+
+
+# =============================================================================
+# Ejercicio 12
+# Enunciado: Genera una función que al recibir una frase devuelva una lista con la
+# longitud de cada palabra. Usa la función map()
+# =============================================================================
+
+
+def longitudes_palabras(frase: str) -> list[int]:
+    """Devuelve la longitud de cada palabra (sin contar los signos de puntuación).
+
+    Args:
+        frase: Frase a analizar.
+
+    Returns:
+        Lista con la longitud de cada palabra, en orden.
+    """
+    # len es una función, así que se le puede pasar directamente a map (sin lambda).
+    return list(map(len, _extraer_palabras(frase)))
+
+
+# =============================================================================
+# Ejercicio 13
+# Enunciado: Genera una función la cual, para un conjunto de caracteres, devuelva
+# una lista de tuplas con cada letra en mayúsculas y minúsculas. Las letras no
+# pueden estar repetidas .Usa la función map()
+# =============================================================================
+
+
+def letras_mayus_minus(caracteres: str | list[str] | set[str]) -> list[tuple[str, str]]:
+    """Devuelve [(MAYÚSCULA, minúscula), ...] para cada letra distinta, en orden alfabético.
+
+    "a" y "A" cuentan como la misma letra. Se ignoran los caracteres que no son
+    letras (números, espacios, signos).
+
+    Args:
+        caracteres: Texto, lista o set de caracteres.
+
+    Returns:
+        Lista de tuplas ordenada alfabéticamente (orden determinista).
+    """
+    # 1) Set por comprensión: pasa a minúscula y elimina duplicados de golpe.
+    # 2) sorted: los sets no tienen orden fijo, así que se ordena para que el
+    #    resultado sea siempre el mismo.
+    letras_unicas = sorted({c.lower() for c in caracteres if c.isalpha()})
+    return list(map(lambda letra: (letra.upper(), letra), letras_unicas))
+
+
+# =============================================================================
+# Ejercicio 14
+# Enunciado: Crea una función que retorne las palabras de una lista de palabras
+# que comience con una letra en especifico. Usa la función filter()
+# =============================================================================
+
+
+def palabras_que_empiezan_por(palabras: list[str], letra: str) -> list[str]:
+    """Devuelve las palabras que empiezan por la letra indicada (sin distinguir mayúsculas).
+
+    Args:
+        palabras: Lista de palabras.
+        letra: Un único carácter.
+
+    Returns:
+        Lista filtrada.
+    """
+    if not isinstance(letra, str) or len(letra) != 1:
+        raise ValueError("Debes indicar exactamente una letra.")
+    letra = letra.lower()
+    return list(filter(lambda p: p.lower().startswith(letra), palabras))
+
+
+# =============================================================================
+# Ejercicio 15
+# Enunciado: Crea una función lambda que sume 3 a cada número de una lista dada.
+# =============================================================================
+
+# El enunciado pide expresamente una lambda con nombre. PEP 8 (regla E731) prefiere
+# "def" para funciones con nombre; se desactiva el aviso solo en estas líneas.
+sumar_tres = lambda numeros: list(map(lambda x: x + 3, numeros))  # noqa: E731
+
+
+# =============================================================================
+# Ejercicio 16
+# Enunciado: Escribe una función que tome una cadena de texto y un número entero n
+# como parámetros y devuelva una lista de todas las palabras que sean más largas
+# que n. Usa la función filter()
+# =============================================================================
+
+
+def palabras_mas_largas_que(texto: str, n: int) -> list[str]:
+    """Devuelve las palabras del texto con más de n caracteres.
+
+    Args:
+        texto: Texto de entrada.
+        n: Longitud mínima (estricta: la palabra debe tener MÁS de n letras).
+
+    Returns:
+        Lista de palabras.
+    """
+    if not isinstance(n, int) or isinstance(n, bool) or n < 0:
+        raise ValueError("n debe ser un entero mayor o igual que 0.")
+    return list(filter(lambda palabra: len(palabra) > n, _extraer_palabras(texto)))
+
+
+# =============================================================================
+# Ejercicio 17
+# Enunciado: Crea una función que tome una lista de dígitos y devuelva el número
+# correspondiente. Por ejemplo, [5,7,2] corresponde al número quinientos setenta y
+# dos (572). Usa la función reduce()
+# =============================================================================
+
+
+def digitos_a_numero(digitos: list[int]) -> int:
+    """Convierte [5, 7, 2] en 572.
+
+    reduce va acumulando: empieza en 0 y, para cada dígito, "desplaza" lo que lleva
+    una posición a la izquierda (multiplica por 10) y suma el dígito nuevo:
+        0*10 + 5 = 5  ->  5*10 + 7 = 57  ->  57*10 + 2 = 572
+
+    Args:
+        digitos: Lista de enteros entre 0 y 9.
+
+    Returns:
+        El número formado.
+    """
+    if not digitos:
+        raise ListaVaciaError("La lista de dígitos está vacía.")
+    if not all(isinstance(d, int) and not isinstance(d, bool) and 0 <= d <= 9 for d in digitos):
+        raise ValueError("Todos los elementos deben ser dígitos enteros entre 0 y 9.")
+    return reduce(lambda acumulado, digito: acumulado * 10 + digito, digitos, 0)
+
+
+# =============================================================================
+# Ejercicio 18
+# Enunciado: Escribe un programa en Python que cree una lista de diccionarios que
+# contenga información de estudiantes (nombre, edad, calificación) y use la función
+# filter para extraer a los estudiantes con una calificación mayor o igual a 90.
+# Usa la función filter()
+# =============================================================================
+
+
+def crear_estudiantes() -> list[dict[str, str | int]]:
+    """Crea la lista de estudiantes de ejemplo.
+
+    Returns:
+        Lista de diccionarios con las claves "nombre", "edad" y "calificacion".
+    """
+    return [
+        {"nombre": "Ana", "edad": 21, "calificacion": 95},
+        {"nombre": "Luis", "edad": 23, "calificacion": 78},
+        {"nombre": "Marta", "edad": 22, "calificacion": 90},
+        {"nombre": "Pedro", "edad": 24, "calificacion": 64},
+        {"nombre": "Lucía", "edad": 20, "calificacion": 88},
+    ]
+
+
+def estudiantes_destacados(
+    estudiantes: list[dict[str, str | int]], nota_minima: Numero = 90
+) -> list[dict[str, str | int]]:
+    """Devuelve los estudiantes con calificación mayor o igual que nota_minima.
+
+    Args:
+        estudiantes: Lista de diccionarios de estudiantes.
+        nota_minima: Calificación mínima (por defecto 90).
+
+    Returns:
+        Lista filtrada de estudiantes.
+    """
+    return list(filter(lambda e: e["calificacion"] >= nota_minima, estudiantes))
+
+
+# =============================================================================
+# Ejercicio 19
+# Enunciado: Crea una función lambda que filtre los números impares de una lista
+# dada.
+# =============================================================================
+
+# "Filtrar los impares" se interpreta como quedarse con ellos (igual que hace filter()).
+# n % 2 != 0 también funciona con negativos: -3 % 2 == 1 en Python.
+filtrar_impares = lambda numeros: list(filter(lambda n: n % 2 != 0, numeros))  # noqa: E731
+
+
+# =============================================================================
+# Ejercicio 20
+# Enunciado: Para una lista con elementos tipo integer y string obtén una nueva
+# lista sólo con los valores int. Usa la función filter()
+# =============================================================================
+
+
+def solo_enteros(elementos: list[int | str]) -> list[int]:
+    """Devuelve solo los elementos de tipo int (los booleanos no cuentan).
+
+    Args:
+        elementos: Lista mezclada de int y str.
+
+    Returns:
+        Lista solo con los int.
+    """
+    # Se comprueba el TIPO, no el contenido: "5" es un str y se descarta.
+    return list(filter(lambda x: isinstance(x, int) and not isinstance(x, bool), elementos))
