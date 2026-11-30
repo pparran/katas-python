@@ -676,3 +676,311 @@ def solo_enteros(elementos: list[int | str]) -> list[int]:
     """
     # Se comprueba el TIPO, no el contenido: "5" es un str y se descarta.
     return list(filter(lambda x: isinstance(x, int) and not isinstance(x, bool), elementos))
+
+
+# =============================================================================
+# Ejercicio 21
+# Enunciado: Crea una función que calcule el cubo de un número dado mediante una
+# función lambda
+# =============================================================================
+
+
+def calcular_cubo(numero: Numero) -> Numero:
+    """Calcula numero ** 3 usando una lambda.
+
+    Args:
+        numero: Número a elevar al cubo.
+
+    Returns:
+        El cubo del número.
+    """
+    if not _es_numero(numero):
+        raise TypeError("Se esperaba un número.")
+    cubo = lambda x: x**3  # noqa: E731 (el enunciado pide una lambda)
+    return cubo(numero)
+
+
+# =============================================================================
+# Ejercicio 22
+# Enunciado: Dada una lista numérica, obtén el producto total de los valores de
+# dicha lista.Usa la función reduce() .
+# =============================================================================
+
+
+def producto_total(numeros: list[Numero]) -> Numero:
+    """Multiplica todos los números de la lista.
+
+    El valor inicial de reduce es 1 (el neutro de la multiplicación), así que una
+    lista vacía devuelve 1, igual que math.prod([]).
+
+    Args:
+        numeros: Lista de números.
+
+    Returns:
+        El producto de todos los valores.
+    """
+    _validar_lista_numeros(numeros)
+    return reduce(lambda acumulado, x: acumulado * x, numeros, 1)
+
+
+# =============================================================================
+# Ejercicio 23
+# Enunciado: Concatena una lista de palabras.Usa la función reduce() .
+# =============================================================================
+
+
+def concatenar_palabras(palabras: list[str], separador: str = " ") -> str:
+    """Une las palabras en un único texto con reduce.
+
+    Args:
+        palabras: Lista de palabras.
+        separador: Texto entre palabras (por defecto un espacio; "" las pega).
+
+    Returns:
+        El texto concatenado ("" si la lista está vacía).
+    """
+    if not palabras:
+        return ""
+    # Sin valor inicial, reduce empieza con la primera palabra: así no queda un
+    # separador sobrante al principio.
+    return reduce(lambda texto, palabra: f"{texto}{separador}{palabra}", palabras)
+
+
+# =============================================================================
+# Ejercicio 24
+# Enunciado: Calcula la diferencia total en los valores de una lista. Usa la
+# función reduce() .
+# =============================================================================
+
+
+def diferencia_total(numeros: list[Numero]) -> Numero:
+    """Calcula a - b - c - ... de izquierda a derecha.
+
+    Ejemplo: [100, 20, 5] -> (100 - 20) - 5 = 75
+
+    Args:
+        numeros: Lista de números (al menos uno).
+
+    Returns:
+        La diferencia acumulada.
+    """
+    _validar_lista_numeros(numeros, permitir_vacia=False)
+    # Sin valor inicial: el primer elemento es el punto de partida. Si se pusiera 0,
+    # el resultado sería 0 - 100 - 20 - 5, que no es lo que se pide.
+    return reduce(lambda acumulado, x: acumulado - x, numeros)
+
+
+# =============================================================================
+# Ejercicio 25
+# Enunciado: Crea una función que cuente el número de caracteres en una cadena de
+# texto dada.
+# =============================================================================
+
+
+def contar_caracteres(texto: str, contar_espacios: bool = True) -> int:
+    """Cuenta los caracteres de un texto.
+
+    Args:
+        texto: Cadena a medir.
+        contar_espacios: Si es False, no cuenta los espacios en blanco.
+
+    Returns:
+        Número de caracteres.
+    """
+    if not isinstance(texto, str):
+        raise TypeError("Se esperaba un texto (str).")
+    if contar_espacios:
+        return len(texto)
+    return sum(1 for c in texto if not c.isspace())
+
+
+# =============================================================================
+# Ejercicio 26
+# Enunciado: Crea una función lambda que calcule el resto de la división entre dos
+# números dados.
+# =============================================================================
+
+# Si b es 0, Python lanza ZeroDivisionError (se captura en la demo y en los tests).
+resto_division = lambda a, b: a % b  # noqa: E731
+
+
+# =============================================================================
+# Ejercicio 27
+# Enunciado: Crea una función que calcule el promedio de una lista de números.
+# =============================================================================
+
+
+def calcular_promedio(numeros: list[Numero]) -> float:
+    """Calcula el promedio (media aritmética) de una lista de números.
+
+    Args:
+        numeros: Lista de números (al menos uno).
+
+    Returns:
+        El promedio.
+
+    Raises:
+        ListaVaciaError: Si la lista está vacía.
+    """
+    _validar_lista_numeros(numeros, permitir_vacia=False)
+    return sum(numeros) / len(numeros)
+
+
+# =============================================================================
+# Ejercicio 28
+# Enunciado: Crea una función que busque y devuelva el primer elemento duplicado
+# en una lista dada.
+# =============================================================================
+
+
+def primer_duplicado(elementos: list) -> object | None:
+    """Devuelve el primer elemento que aparece por segunda vez, o None si no hay.
+
+    "Primer duplicado" = el que se repite antes al recorrer la lista.
+    En [3, 1, 2, 1, 3] es el 1 (su 2ª aparición, posición 3, llega antes que la del 3).
+
+    Args:
+        elementos: Lista (de elementos "hashables": números, textos, tuplas...).
+
+    Returns:
+        El primer duplicado o None.
+    """
+    vistos = set()  # set: comprobar si ya lo hemos visto es inmediato
+    for elemento in elementos:
+        if elemento in vistos:
+            return elemento
+        vistos.add(elemento)
+    return None
+
+
+# =============================================================================
+# Ejercicio 29
+# Enunciado: Crea una función que convierta una variable en una cadena de texto y
+# enmascare todos los caracteres con el carácter '#', excepto los últimos cuatro.
+# =============================================================================
+
+
+def enmascarar(valor: object, visibles: int = 4) -> str:
+    """Convierte el valor a texto y sustituye por '#' todo salvo los últimos caracteres.
+
+    Ejemplo: 1234567890 -> "######7890"
+
+    Args:
+        valor: Cualquier variable (número, texto...).
+        visibles: Cuántos caracteres finales se dejan a la vista (por defecto 4).
+
+    Returns:
+        Texto enmascarado. Si tiene 4 caracteres o menos, se devuelve tal cual.
+    """
+    texto = str(valor)
+    ocultos = max(len(texto) - visibles, 0)
+    # texto[-4:] toma los 4 últimos; si visibles fuera 0, texto[ocultos:] devuelve "".
+    return "#" * ocultos + texto[ocultos:]
+
+
+# =============================================================================
+# Ejercicio 30
+# Enunciado: Crea una función que determine si dos palabras son anagramas, es decir,
+# si están formadas por las mismas letras pero en diferente orden.
+# =============================================================================
+
+
+def son_anagramas(palabra1: str, palabra2: str) -> bool:
+    """Indica si dos palabras son anagramas (sin distinguir mayúsculas ni espacios).
+
+    Truco: si se ordenan las letras de dos anagramas, quedan iguales
+    ("Roma" -> a,m,o,r y "amor" -> a,m,o,r).
+    Como el enunciado exige "diferente orden", una palabra no se considera
+    anagrama de sí misma.
+
+    Args:
+        palabra1: Primera palabra.
+        palabra2: Segunda palabra.
+
+    Returns:
+        True si son anagramas.
+    """
+    limpia1 = palabra1.replace(" ", "").lower()
+    limpia2 = palabra2.replace(" ", "").lower()
+    if not limpia1 or limpia1 == limpia2:
+        return False
+    return sorted(limpia1) == sorted(limpia2)
+
+
+# =============================================================================
+# Ejercicio 31
+# Enunciado: Crea una función que solicite al usuario ingresar una lista de nombres
+# y luego solicite un nombre para buscar en esa lista. Si el nombre está en la
+# lista, se imprime un mensaje indicando que fue encontrado, de lo contrario, se
+# lanza una excepción.
+# =============================================================================
+
+
+def buscar_nombre(nombres: list[str], nombre: str) -> str:
+    """Busca un nombre en la lista (sin distinguir mayúsculas ni espacios sobrantes).
+
+    Args:
+        nombres: Lista de nombres.
+        nombre: Nombre a buscar.
+
+    Returns:
+        Mensaje indicando que se ha encontrado.
+
+    Raises:
+        NombreNoEncontradoError: Si el nombre no está en la lista.
+    """
+    buscado = nombre.strip().casefold()
+    for candidato in nombres:
+        if candidato.strip().casefold() == buscado:
+            return f"El nombre '{candidato.strip()}' ha sido encontrado en la lista."
+    raise NombreNoEncontradoError(f"El nombre '{nombre.strip()}' no está en la lista.")
+
+
+def ejercicio_31_interactivo() -> None:
+    """Pide una lista de nombres separados por comas y un nombre a buscar."""
+    texto = input("Introduce nombres separados por comas: ")
+    nombres = [n.strip() for n in texto.split(",") if n.strip()]
+    nombre = input("¿Qué nombre quieres buscar? ")
+    try:
+        print(buscar_nombre(nombres, nombre))
+    except NombreNoEncontradoError as error:
+        # La función "lanza" la excepción; aquí, en el programa, se captura para
+        # mostrar un mensaje claro en lugar de que el programa se cierre.
+        print(f"Excepción capturada: {error}")
+
+
+# =============================================================================
+# Ejercicio 32
+# Enunciado: Crea una función que tome un nombre completo y una lista de empleados,
+# busque el nombre completo en la lista y devuelve el puesto del empleado si está
+# en la lista, de lo contrario, devuelve un mensaje indicando que la persona no
+# trabaja aquí.
+# =============================================================================
+
+
+def buscar_puesto(nombre_completo: str, empleados: list[dict[str, str]]) -> str:
+    """Devuelve el puesto del empleado o un mensaje si no trabaja aquí.
+
+    Args:
+        nombre_completo: Nombre y apellidos a buscar (sin distinguir mayúsculas).
+        empleados: Lista de diccionarios {"nombre": ..., "puesto": ...}.
+
+    Returns:
+        El puesto, o "<nombre> no trabaja aquí."
+    """
+    buscado = " ".join(nombre_completo.split()).casefold()  # normaliza espacios dobles
+    for empleado in empleados:
+        if " ".join(empleado["nombre"].split()).casefold() == buscado:
+            return empleado["puesto"]
+    return f"{nombre_completo.strip()} no trabaja aquí."
+
+
+# =============================================================================
+# Ejercicio 33
+# Enunciado: Crea una función lambda que sume elementos correspondientes de dos
+# listas dadas.
+# =============================================================================
+
+# map con dos listas las recorre en paralelo: suma el 1º con el 1º, el 2º con el 2º...
+# Nota: map se detiene en la lista más corta (los elementos sobrantes se ignoran).
+sumar_listas = lambda lista1, lista2: list(map(lambda a, b: a + b, lista1, lista2))  # noqa: E731
